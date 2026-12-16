@@ -1,0 +1,289 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    var severityData = ViewBag.SeverityBreakdown as IEnumerable<dynamic>;
+    var threatTypeData = ViewBag.ThreatTypeBreakdown as IEnumerable<dynamic>;
+    var recentThreats = ViewBag.RecentThreats as IEnumerable<SecureLogAI.Models.ThreatAnalysis>;
+    
+    var severityLabels = "[]";
+    var severityCounts = "[]";
+    var threatTypeLabels = "[]";
+    var threatTypeCounts = "[]";
+    
+    if (severityData != null)
+    {
+        var labels = new List<string>();
+        var counts = new List<int>();
+        foreach (var item in severityData)
+        {
+            labels.Add($"\"{item.Severity}\"");
+            counts.Add((int)item.Count);
+        }
+        severityLabels = "[" + string.Join(",", labels) + "]";
+        severityCounts = "[" + string.Join(",", counts) + "]";
+    }
+    
+    if (threatTypeData != null)
+    {
+        var labels = new List<string>();
+        var counts = new List<int>();
+        foreach (var item in threatTypeData)
+        {
+            labels.Add($"\"{item.Type}\"");
+            counts.Add((int)item.Count);
+        }
+        threatTypeLabels = "[" + string.Join(",", labels) + "]";
+        threatTypeCounts = "[" + string.Join(",", counts) + "]";
+    }
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-0">🛡️ Security Dashboard</h1>
+            <p class="text-muted">AI-Powered Threat Detection & Analysis</p>
+        </div>
+        <a href="/Test" class="btn btn-primary btn-lg">
+            🔍 Analyze New Log
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-white-50">📊 Total Logs</h6>
+                            <h2 class="mb-0">@ViewBag.TotalLogs</h2>
+                        </div>
+                        <div style="font-size: 3rem; opacity: 0.5;">📋</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-white-50">🚨 Threats Detected</h6>
+                            <h2 class="mb-0">@ViewBag.ThreatsDetected</h2>
+                        </div>
+                        <div style="font-size: 3rem; opacity: 0.5;">⚠️</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-white-50">📈 Avg Risk Score</h6>
+                            <h2 class="mb-0">@ViewBag.AverageRiskScore</h2>
+                        </div>
+                        <div style="font-size: 3rem; opacity: 0.5;">📊</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-white-50">⚡ System Status</h6>
+                            <h2 class="mb-0">Active</h2>
+                        </div>
+                        <div style="font-size: 3rem; opacity: 0.5;">✅</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">🎯 Threats by Severity</h5>
+                </div>
+                <div class="card-body" style="height: 300px;">
+                    <canvas id="severityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">📊 Top Threat Types</h5>
+                </div>
+                <div class="card-body" style="height: 300px;">
+                    <canvas id="threatTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">🚨 Recent Threats</h5>
+            <span class="badge bg-danger">@(recentThreats?.Count() ?? 0) recent</span>
+        </div>
+        <div class="card-body">
+            @if (recentThreats != null && recentThreats.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Severity</th>
+                                <th>Threat Type</th>
+                                <th>Risk Score</th>
+                                <th>Description</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var threat in recentThreats)
+                            {
+                                var severityClass = threat.SeverityLevel switch
+                                {
+                                    "CRITICAL" => "danger",
+                                    "HIGH" => "warning",
+                                    "MEDIUM" => "info",
+                                    "LOW" => "success",
+                                    _ => "secondary"
+                                };
+                                <tr>
+                                    <td><span class="badge bg-@severityClass">@threat.SeverityLevel</span></td>
+                                    <td><strong>@threat.ThreatType</strong></td>
+                                    <td>
+                                        <div class="progress" style="height: 20px; width: 100px;">
+                                            <div class="progress-bar bg-@severityClass" style="width: @threat.RiskScore%">
+                                                @threat.RiskScore
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@(threat.Description.Length > 60 ? threat.Description.Substring(0, 60) + "..." : threat.Description)</td>
+                                    <td><small class="text-muted">@threat.AnalyzedAt.ToString("MMM dd, HH:mm")</small></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <p class="text-muted">No threats detected yet. <a href="/Test">Analyze a log</a> to get started!</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const severityLabels = @Html.Raw(severityLabels);
+            const severityCounts = @Html.Raw(severityCounts);
+
+            if (severityLabels.length > 0) {
+                new Chart(document.getElementById('severityChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: severityLabels,
+                        datasets: [{
+                            data: severityCounts,
+                            backgroundColor: ['#dc3545', '#fd7e14', '#0dcaf0', '#198754', '#6c757d'],
+                            borderWidth: 3,
+                            borderColor: '#fff',
+                            hoverOffset: 15
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '60%',
+                        plugins: {
+                            legend: { 
+                                position: 'right',
+                                labels: {
+                                    font: { size: 13, weight: 'bold' },
+                                    padding: 15
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0,0,0,0.8)',
+                                padding: 12,
+                                titleFont: { size: 14 },
+                                bodyFont: { size: 13 }
+                            }
+                        },
+                        animation: {
+                            animateRotate: true,
+                            animateScale: true,
+                            duration: 1500
+                        }
+                    }
+                });
+            }
+
+            const threatTypeLabels = @Html.Raw(threatTypeLabels);
+            const threatTypeCounts = @Html.Raw(threatTypeCounts);
+
+            if (threatTypeLabels.length > 0) {
+                new Chart(document.getElementById('threatTypeChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: threatTypeLabels,
+                        datasets: [{
+                            label: 'Count',
+                            data: threatTypeCounts,
+                            backgroundColor: [
+                                '#667eea', '#f093fb', '#4facfe', 
+                                '#43e97b', '#fa709a', '#feca57', '#ee5253'
+                            ],
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(0,0,0,0.8)',
+                                padding: 12
+                            }
+                        },
+                        scales: {
+                            x: { 
+                                beginAtZero: true,
+                                ticks: { stepSize: 1 }
+                            }
+                        },
+                        animation: {
+                            duration: 1500,
+                            easing: 'easeInOutQuart'
+                        }
+                    }
+                });
+            }
+                        // Auto-refresh dashboard every 5 seconds
+            setInterval(function() {
+                location.reload();
+            }, 5000)
+        
+        });
+    </script>
+}
+    

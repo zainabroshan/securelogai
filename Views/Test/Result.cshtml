@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "AI Analysis Result";
+    var result = ViewBag.Result as SecureLogAI.Services.ThreatAnalysisResult;
+    var severityColor = result?.SeverityLevel switch
+    {
+        "CRITICAL" => "danger",
+        "HIGH" => "warning",
+        "MEDIUM" => "info",
+        "LOW" => "success",
+        _ => "secondary"
+    };
+}
+
+<div class="container mt-5">
+    <h1>🤖 AI Analysis Result</h1>
+    
+    <div class="card mb-3">
+        <div class="card-header bg-secondary text-white">
+            <strong>Analyzed Log:</strong>
+        </div>
+        <div class="card-body">
+            <code>@ViewBag.LogText</code>
+        </div>
+    </div>
+
+    @if (result != null)
+    {
+        <div class="card mb-3 border-@severityColor">
+            <div class="card-header bg-@severityColor text-white">
+                <h3 class="mb-0">
+                    @if (result.ThreatDetected)
+                    {
+                        <span>🚨 THREAT DETECTED</span>
+                    }
+                    else
+                    {
+                        <span>✅ No Threat Detected</span>
+                    }
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Threat Type:</strong> 
+                            <span class="badge bg-secondary">@result.ThreatType</span>
+                        </p>
+                        <p><strong>Severity:</strong> 
+                            <span class="badge bg-@severityColor">@result.SeverityLevel</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Risk Score:</strong></p>
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar bg-@severityColor" 
+                                style="width: @result.RiskScore%">
+                                @result.RiskScore / 100
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h5>📝 Description:</h5>
+                <p>@result.Description</p>
+
+                <h5>⚡ Recommended Action:</h5>
+                <div class="alert alert-info">@result.RecommendedAction</div>
+
+                <h5>🧠 AI Analysis:</h5>
+                <p class="text-muted">@result.Analysis</p>
+            </div>
+        </div>
+
+        <a href="/Test" class="btn btn-primary">← Test Another Log</a>
+    }
+</div>

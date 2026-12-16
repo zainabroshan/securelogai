@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "AI Test";
+}
+
+<div class="container mt-5">
+    <h1>🛡️ SecureLog AI - Test Page</h1>
+    <p class="text-muted">Test the AI threat analysis</p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form method="post" action="/Test/Analyze">
+        <div class="mb-3">
+            <label for="logText" class="form-label">Enter Security Log:</label>
+            <textarea name="logText" id="logText" class="form-control" rows="4" 
+                placeholder="Example: Failed login attempt 50 times in 1 minute from IP 192.168.1.5"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">🤖 Analyze with AI</button>
+    </form>
+
+    <hr class="mt-4">
+
+    <h3>Sample Logs to Test:</h3>
+    <div class="list-group">
+        <button type="button" class="list-group-item list-group-item-action" 
+            onclick="document.getElementById('logText').value = 'Failed login attempt 50 times in 1 minute from IP 192.168.1.5'">
+            🔴 Brute Force Attack
+        </button>
+        <button type="button" class="list-group-item list-group-item-action"
+            onclick="document.getElementById('logText').value = 'User john.doe successfully logged in from company IP 10.0.0.5'">
+            🟢 Normal Login
+        </button>
+        <button type="button" class="list-group-item list-group-item-action"
+            onclick="document.getElementById('logText').value = 'Large data download detected - 50GB transferred from S3 bucket sensitive-data to external IP'">
+            🔴 Data Exfiltration
+        </button>
+        <button type="button" class="list-group-item list-group-item-action"
+            onclick="document.getElementById('logText').value = 'Admin user granted root permissions to unknown service account'">
+            🔴 Privilege Escalation
+        </button>
+    </div>
+</div>
