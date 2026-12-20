@@ -1,0 +1,140 @@
+@model IEnumerable<SecureLogAI.Models.SecurityLog>
+
+@{
+    ViewData["Title"] = "Security Logs";
+    var currentSeverity = ViewBag.Severity as string ?? "ALL";
+    var currentSearch = ViewBag.Search as string ?? "";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-0">📋 Security Logs</h1>
+            <p class="text-muted">Browse all security logs and analyses</p>
+        </div>
+        <div>
+            <a href="/Logs/Upload" class="btn btn-success me-2">📁 Upload CSV</a>
+            <a href="/Test" class="btn btn-primary">🔍 Analyze New Log</a>
+        </div>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" action="/Logs">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">🔍 Search Logs:</label>
+                        <input type="text" name="search" value="@currentSearch" 
+                            class="form-control" placeholder="Search by text, source, user, IP..." />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">⚠️ Filter by Severity:</label>
+                        <select name="severity" class="form-select">
+                            <option value="ALL" selected="@(currentSeverity == "ALL")">All Severities</option>
+                            <option value="CRITICAL" selected="@(currentSeverity == "CRITICAL")">🔴 Critical</option>
+                            <option value="HIGH" selected="@(currentSeverity == "HIGH")">🟠 High</option>
+                            <option value="MEDIUM" selected="@(currentSeverity == "MEDIUM")">🟡 Medium</option>
+                            <option value="LOW" selected="@(currentSeverity == "LOW")">🟢 Low</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Info -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="text-muted mb-0">Showing <strong>@ViewBag.TotalCount</strong> log(s)</p>
+        @if (currentSearch != "" || currentSeverity != "ALL")
+        {
+            <a href="/Logs" class="btn btn-sm btn-outline-secondary">Clear Filters</a>
+        }
+    </div>
+
+    <!-- Logs Table -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Time</th>
+                                <th>Source</th>
+                                <th>Log Text</th>
+                                <th>Severity</th>
+                                <th>Risk Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model)
+                            {
+                                var severityClass = "secondary";
+                                var severityText = "N/A";
+                                var riskScore = 0.0;
+
+                                if (log.Analysis != null)
+                                {
+                                    severityText = log.Analysis.SeverityLevel;
+                                    riskScore = log.Analysis.RiskScore;
+                                    severityClass = log.Analysis.SeverityLevel switch
+                                    {
+                                        "CRITICAL" => "danger",
+                                        "HIGH" => "warning",
+                                        "MEDIUM" => "info",
+                                        "LOW" => "success",
+                                        _ => "secondary"
+                                    };
+                                }
+
+                                <tr>
+                                    <td><small class="text-muted">@log.Timestamp.ToString("MMM dd, HH:mm")</small></td>
+                                    <td><span class="badge bg-secondary">@log.Source</span></td>
+                                    <td>
+                                        <small>@(log.LogText.Length > 80 ? log.LogText.Substring(0, 80) + "..." : log.LogText)</small>
+                                    </td>
+                                    <td><span class="badge bg-@severityClass">@severityText</span></td>
+                                    <td>
+                                        @if (log.Analysis != null && log.Analysis.ThreatDetected)
+                                        {
+                                            <div class="progress" style="height: 18px; width: 80px;">
+                                                <div class="progress-bar bg-@severityClass" style="width: @riskScore%">
+                                                    @riskScore
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">-</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="/Logs/Details/@log.Id" class="btn btn-sm btn-outline-primary">View</a>
+                                        <form method="post" action="/Logs/Delete/@log.Id" style="display: inline;"
+                                            onsubmit="return confirm('Delete this log?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <h4 class="text-muted">No logs found</h4>
+                    <p class="text-muted">Try adjusting filters or <a href="/Test">analyze a new log</a></p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

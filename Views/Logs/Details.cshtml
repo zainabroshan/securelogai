@@ -1,0 +1,110 @@
+@model SecureLogAI.Models.SecurityLog
+
+@{
+    ViewData["Title"] = "Log Details";
+    var severityClass = "secondary";
+    if (Model.Analysis != null)
+    {
+        severityClass = Model.Analysis.SeverityLevel switch
+        {
+            "CRITICAL" => "danger",
+            "HIGH" => "warning",
+            "MEDIUM" => "info",
+            "LOW" => "success",
+            _ => "secondary"
+        };
+    }
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>📄 Log Details</h1>
+        <a href="/Logs" class="btn btn-outline-secondary">← Back to Logs</a>
+    </div>
+
+    <!-- Log Information -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">📋 Log Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Log ID:</strong> #@Model.Id</p>
+                    <p><strong>Source:</strong> <span class="badge bg-secondary">@Model.Source</span></p>
+                    <p><strong>Event Type:</strong> @Model.EventType</p>
+                    <p><strong>User:</strong> @Model.UserName</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>IP Address:</strong> <code>@Model.IpAddress</code></p>
+                    <p><strong>Resource:</strong> @Model.Resource</p>
+                    <p><strong>Action:</strong> @Model.Action</p>
+                    <p><strong>Timestamp:</strong> @Model.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</p>
+                </div>
+            </div>
+            <hr />
+            <h6>📝 Full Log Text:</h6>
+            <div class="bg-light p-3 rounded">
+                <code>@Model.LogText</code>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Analysis -->
+    @if (Model.Analysis != null)
+    {
+        <div class="card shadow-sm border-@severityClass">
+            <div class="card-header bg-@severityClass text-white">
+                <h5 class="mb-0">
+                    @if (Model.Analysis.ThreatDetected)
+                    {
+                        <span>🚨 THREAT DETECTED</span>
+                    }
+                    else
+                    {
+                        <span>✅ No Threat</span>
+                    }
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Threat Type:</strong> 
+                            <span class="badge bg-secondary fs-6">@Model.Analysis.ThreatType</span>
+                        </p>
+                        <p><strong>Severity:</strong> 
+                            <span class="badge bg-@severityClass fs-6">@Model.Analysis.SeverityLevel</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Risk Score:</strong></p>
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar bg-@severityClass" 
+                                style="width: @Model.Analysis.RiskScore%">
+                                <strong>@Model.Analysis.RiskScore / 100</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr />
+
+                <h6>📝 Description:</h6>
+                <p>@Model.Analysis.Description</p>
+
+                <h6>⚡ Recommended Action:</h6>
+                <div class="alert alert-info">@Model.Analysis.RecommendedAction</div>
+
+                <h6>🧠 AI Analysis:</h6>
+                <p class="text-muted">@Model.Analysis.AiAnalysis</p>
+
+                <hr />
+                <small class="text-muted">Analyzed: @Model.Analysis.AnalyzedAt.ToString("MMM dd, yyyy HH:mm:ss")</small>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">⚠️ This log has not been analyzed yet.</div>
+    }
+</div>

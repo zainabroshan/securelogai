@@ -1,0 +1,136 @@
+@{
+    ViewData["Title"] = "Upload Logs";
+}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-0">📁 Upload Security Logs</h1>
+            <p class="text-muted">Bulk import logs from CSV file</p>
+        </div>
+        <a href="/Logs" class="btn btn-outline-secondary">← Back to Logs</a>
+    </div>
+
+    <!-- Success Message -->
+    @if (ViewBag.Success != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <h5 class="alert-heading">✅ Upload Successful!</h5>
+            @ViewBag.Success
+            <hr>
+            <p class="mb-0">
+                <a href="/Logs" class="btn btn-sm btn-success">View Logs</a>
+                <a href="/Test" class="btn btn-sm btn-primary">Analyze Logs with AI</a>
+            </p>
+        </div>
+    }
+
+    <!-- Error Message -->
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <h5 class="alert-heading">⚠️ Error</h5>
+            @ViewBag.Error
+        </div>
+    }
+
+    <!-- Upload Form -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">📤 Upload CSV File</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" action="/Logs/Upload" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Select CSV File:</label>
+                    <input type="file" name="file" accept=".csv" class="form-control form-control-lg" required>
+                    <small class="text-muted">Only CSV files are accepted</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                    📤 Upload & Import
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CSV Format Instructions -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">📋 CSV Format Requirements</h5>
+        </div>
+        <div class="card-body">
+            <p>Your CSV file must have these columns in order:</p>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Column</th>
+                            <th>Description</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. LogText</strong></td>
+                            <td>The full security log message</td>
+                            <td>Failed login attempt from IP 192.168.1.5</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. Source</strong></td>
+                            <td>Log source system</td>
+                            <td>AWS CloudWatch</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. EventType</strong></td>
+                            <td>Type of event</td>
+                            <td>failed_login</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. UserName</strong></td>
+                            <td>Affected user</td>
+                            <td>john.doe</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5. IpAddress</strong></td>
+                            <td>Source IP</td>
+                            <td>192.168.1.5</td>
+                        </tr>
+                        <tr>
+                            <td><strong>6. Resource</strong></td>
+                            <td>Affected resource</td>
+                            <td>prod-server-01</td>
+                        </tr>
+                        <tr>
+                            <td><strong>7. Action</strong></td>
+                            <td>Action attempted</td>
+                            <td>login_attempt</td>
+                        </tr>
+                        <tr>
+                            <td><strong>8. Status</strong></td>
+                            <td>Status of action</td>
+                            <td>FAILED</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample CSV -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">📄 Sample CSV Content</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted">Copy this and save as <code>sample_logs.csv</code> for testing:</p>
+            <pre class="bg-light p-3 rounded" style="font-size: 12px;"><code>LogText,Source,EventType,UserName,IpAddress,Resource,Action,Status
+"Failed login 100 times in 2 minutes",AWS CloudWatch,failed_login,attacker,45.142.122.50,prod-server,ssh_login,BLOCKED
+"Large data download 200GB to external IP",AWS CloudTrail,data_exfiltration,contractor_99,203.0.113.45,s3-data,bulk_download,SUCCESS
+"Admin permissions granted to unknown user",Azure Monitor,privilege_escalation,svc_acct,172.16.0.20,prod-db,permission_grant,SUCCESS
+"DDoS detected 80000 requests per minute",CloudFlare,ddos,bot_traffic,198.51.100.0,api-gateway,http_flood,MITIGATED
+"User logged in from new country - Russia",Azure AD,credential_theft,jane.smith,92.114.45.78,office365,login,SUCCESS</code></pre>
+        </div>
+    </div>
+</div>
