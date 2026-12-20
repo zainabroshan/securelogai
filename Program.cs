@@ -1,12 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SecureLogAI.Data;
 
-var builder = WebApplication.CreateBuilder(
-    new WebApplicationOptions
-    {
-        Args = args,
-        ContentRootPath = @"C:\Users\mujee\SecureLogAI"
-    });
+var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
